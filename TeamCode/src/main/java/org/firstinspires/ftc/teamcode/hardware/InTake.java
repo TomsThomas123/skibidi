@@ -26,7 +26,7 @@ public class InTake {
 
     }
     public void init() {
-        intake = hardwareMap.get(DcMotor.class, "intake");
+        intake = myOpMode.hardwareMap.get(DcMotor.class, "intake");
     }
     public class IntakeForward implements Action {
         private boolean initialized = false;
@@ -49,14 +49,14 @@ public class InTake {
 
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            intake.setPower(-1);
+            intake.setPower(0);
             return false;
         }
     }
     public Action IntakeBackwards() {
         return new IntakeBackwards();
     }
-    public class Stop implements Action {
+    public class Stopq implements Action {
         private boolean initialized = false;
 
 
@@ -66,8 +66,8 @@ public class InTake {
             return false;
         }
     }
-    public Action Stop() {
-        return new Stop();
+    public Action Stopq() {
+        return new Stopq();
     }
 }
 

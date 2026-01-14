@@ -26,7 +26,7 @@ public class Transfer {
 
     }
     public void init() {
-        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer = myOpMode.hardwareMap.get(DcMotor.class, "transfer99");
     }
     public class transferforeward implements Action {
         private boolean initialized = false;
@@ -34,7 +34,7 @@ public class Transfer {
 
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            transfer.setPower(1);
+            transfer.setPower(-1);
             return false;
         }
     }
@@ -49,7 +49,7 @@ public class Transfer {
 
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            transfer.setPower(.2);
+            transfer.setPower(-0.4);
             return false;
         }
     }
@@ -66,7 +66,7 @@ public class Transfer {
             return false;
         }
     }
-    public Action Stop() {
+    public Action Stopo() {
         return new Stop();
     }
 }

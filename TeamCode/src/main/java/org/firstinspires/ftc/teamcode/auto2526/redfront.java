@@ -1,0 +1,176 @@
+package org.firstinspires.ftc.teamcode.auto2526;
+
+
+
+
+
+
+
+
+// RR-specific imports
+
+
+
+
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.ftc.Actions;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+
+
+
+import org.firstinspires.ftc.teamcode.MecanumDrive;
+
+
+import org.firstinspires.ftc.teamcode.hardware.Stop;
+import org.firstinspires.ftc.teamcode.hardware.Transfer;
+import org.firstinspires.ftc.teamcode.hardware.Outtake;
+import org.firstinspires.ftc.teamcode.hardware.InTake;
+
+
+
+
+
+
+
+
+@Config
+@Autonomous(name = "redfront", group = "Autonomous")
+public class redfront extends LinearOpMode {
+    Pose2d startPose;
+    MecanumDrive drive;
+
+
+
+
+    Outtake outtake = new Outtake(this);
+    Transfer transfer = new Transfer(this);
+    InTake inTake= new InTake(this);
+    Stop stop= new Stop(this);
+
+
+
+
+
+
+
+
+
+
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        startPose = new Pose2d(-54, 45, Math.toRadians(45));
+        drive = new MecanumDrive(hardwareMap, startPose);
+        TrajectoryActionBuilder build = drive.actionBuilder(startPose)
+                .afterTime(0.1, outtake.Outakeforeward())
+                .strafeTo(new Vector2d(-34,-27))
+                .afterTime(0.1, inTake.IntakeForward())
+                .afterTime(0.1, transfer.transferforeward())
+                .afterTime(1, stop.nox())
+
+                .turn(-0.1)
+                .splineToSplineHeading(new Pose2d(new Vector2d(-11.2,-10), Math.toRadians(90)), 0)
+                .afterTime(1, stop.Stopx())
+                .strafeTo(new Vector2d(-11.2,-57))
+                .strafeTo(new Vector2d(-11.2,-40))
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(-34,-27), Math.toRadians(45)),Math.toRadians(315) )
+                .afterTime(1, stop.nox())
+
+                .splineToSplineHeading(new Pose2d(new Vector2d(12,-10), Math.toRadians(90)), 0)
+
+                .afterTime(1, stop.Stopx())
+                .strafeTo(new Vector2d(12,-57))
+                .strafeTo(new Vector2d(12,-40))
+
+                .splineToSplineHeading(new Pose2d(new Vector2d(-34,-27), Math.toRadians(45)), 0)
+                .afterTime(1, stop.nox())
+                ;
+
+
+
+
+
+
+        int position= 1;
+        while (!isStopRequested() && !opModeIsActive()) {
+            Actions.runBlocking(new SequentialAction(
+
+
+
+
+            ));
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+        waitForStart();
+        Actions.runBlocking(new SequentialAction(
+                build.build()
+        ));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+}
+
+
+
+
+
+
+
+
+

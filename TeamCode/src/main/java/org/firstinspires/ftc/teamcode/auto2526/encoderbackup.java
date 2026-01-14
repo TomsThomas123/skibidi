@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.MecanumDrive;
 
 @Autonomous(name="encoderbackup", group="Robot")
 
@@ -23,7 +24,7 @@ public class encoderbackup extends LinearOpMode {
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
     private DcMotor intake = null;
-    private DcMotor outake1 = null;
+    private DcMotorEx outake1 = null;
     private DcMotor outake2 = null;
     private DcMotor transfer1 = null;
 
@@ -55,7 +56,7 @@ public class encoderbackup extends LinearOpMode {
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_Right_drive");
         backRightDrive = hardwareMap.get(DcMotor.class, "back_Right_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
-        outake1 = hardwareMap.get(DcMotor.class, "outake1");
+        outake1 = hardwareMap.get(DcMotorEx.class, "outake1");
         outake2 = hardwareMap.get(DcMotor.class, "outake2");
         transfer1 = hardwareMap.get(DcMotor.class, "transfer99");
         stop = hardwareMap.get(Servo.class, "stop");
@@ -89,21 +90,31 @@ public class encoderbackup extends LinearOpMode {
         imu.initialize(parameters);
 
         waitForStart();
-        outake1.setPower(1);
-
-        ForwardBackward(0.5,11, -1);
+        outake2.setPower(0.9);
+        ForwardBackward(0.1,10, -1);
         intake.setPower(1);
         transfer1.setPower(-1);
+        ForwardBackward(0.1,1, -1);
+        ForwardBackward(0.1,1, 1);
+        ForwardBackward(0.1,21, -1);
+        transfer1.setPower(-0.25);
+        turnLeft(0.25, 700);
+        Left(0.65,24);
+        outake2.setPower(-0.5);
+        ForwardBackward(1,30, 1);
+        transfer1.setPower(0.18);
+        ForwardBackward(1,30, -1);
+        Right(1,12);
+        outake2.setPower(0.75);
+        Right(1,12);
+        turnRight(0.28, 700);
+        outake2.setPower(0.75);
+        ForwardBackward(0.3,19, 1);
         intake.setPower(1);
-
-
-
-
-
-
-        telemetry.addData("Path", "Complete");
-        telemetry.update();
-
+        transfer1.setPower(-0.9);
+        ForwardBackward(0.1,1, 1);
+        ForwardBackward(0.1,1, -1);
+        ForwardBackward(0.1,1, 1);
         sleep(1000);  // pause to display final telemetry message.
         requestOpModeStop();
     }
@@ -124,6 +135,7 @@ public class encoderbackup extends LinearOpMode {
         int newRightFrontTarget;
         int newRightBackTarget;
         intake.setPower(1);
+
 
         // Ensure that the OpMode is still active
         if (opModeIsActive()) {
@@ -185,6 +197,7 @@ public class encoderbackup extends LinearOpMode {
         int newRightFrontTarget;
         int newRightBackTarget;
         intake.setPower(1);
+        outake1.setPower(1);
 
         // Ensure that the OpMode is still active
         if (opModeIsActive()) {
@@ -199,6 +212,7 @@ public class encoderbackup extends LinearOpMode {
             backLeftDrive.setTargetPosition(newLeftBackTarget);
             backRightDrive.setTargetPosition(newRightBackTarget);
             intake.setPower(1);
+            outake1.setPower(1);
 
 
             // Turn On RUN_TO_POSITION
@@ -226,6 +240,7 @@ public class encoderbackup extends LinearOpMode {
             backLeftDrive.setPower(0);
             backRightDrive.setPower(0);
             intake.setPower(1);
+            outake1.setPower(1);
 
             // Turn off RUN_TO_POSITION
             frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -283,6 +298,7 @@ public class encoderbackup extends LinearOpMode {
             backLeftDrive.setPower(0);
             backRightDrive.setPower(0);
             intake.setPower(1);
+            outake1.setPower(1);
 
             // Turn off RUN_TO_POSITION
             frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -346,7 +362,23 @@ public class encoderbackup extends LinearOpMode {
         frontRightDrive.setPower(0);
         backRightDrive.setPower(0);
         intake.setPower(1);
+
     }
+    public void ForwardRight(double power, long time) {
+        frontLeftDrive.setPower(power);
+        backLeftDrive.setPower(power);
+        frontRightDrive.setPower(power);
+        backRightDrive.setPower(power);
+        outake1.setPower(1);
+        sleep(time);
+        frontLeftDrive.setPower(0);
+        backLeftDrive.setPower(0);
+        frontRightDrive.setPower(0);
+        backRightDrive.setPower(0);
+        outake1.setPower(1);
+
+    }
+
 
 
 }
