@@ -42,18 +42,32 @@ import com.acmerobotics.roadrunner.Rotation2d;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 @TeleOp(name="tele op with RR", group="Linear OpMode")
 public class BasicOmniOpMode_Uno extends LinearOpMode {
 
-    // Declare OpMode members for each of the 4 motors.
+    // Declare OpMode members
     private ElapsedTime runtime = new ElapsedTime();
 
-    // RoadRunner drive
-    private MecanumDrive drive;
+    // RoadRunner drive - NOT initialized until button press
+    private MecanumDrive drive = null;
     private Action goToAction = null;
     private boolean autoDriving = false;
-    private boolean odometryStarted = false;
+    private boolean roadRunnerInitialized = false;
+
+    // Drive motors (for manual control before RR init)
+    private DcMotorEx frontLeftDrive = null;
+    private DcMotorEx backLeftDrive = null;
+    private DcMotorEx frontRightDrive = null;
+    private DcMotorEx backRightDrive = null;
 
     // Subsystem motors
     private DcMotor intake = null;
@@ -65,9 +79,27 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        // Initialize RoadRunner drive (this handles the drive motors)
-        Pose2d startPose = new Pose2d(0, 0, 0);
-        drive = new MecanumDrive(hardwareMap, startPose);
+        // Initialize drive motors in RUN_WITHOUT_ENCODER mode (no PIDF)
+        frontLeftDrive = hardwareMap.get(DcMotorEx.class, "front_Left_drive");
+        backLeftDrive = hardwareMap.get(DcMotorEx.class, "back_Left_drive");
+        frontRightDrive = hardwareMap.get(DcMotorEx.class, "front_Right_drive");
+        backRightDrive = hardwareMap.get(DcMotorEx.class, "back_Right_drive");
+
+        // Set to RUN_WITHOUT_ENCODER - pure voltage control, no PIDF
+        frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+
+        frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Initialize subsystem hardware
         intake = hardwareMap.get(DcMotor.class, "intake");
@@ -78,50 +110,86 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
         stop = hardwareMap.get(Servo.class, "stop");
         stopx = hardwareMap.get(DcMotor.class, "stopf");
 
-        // Wait for the game to start (driver presses START)
-        telemetry.addData("Status", "Initialized with RoadRunner");
-        telemetry.addData("INFO", "Press START on Gamepad1 to begin odometry tracking");
+        telemetry.addData("Status", "Initialized");
+        telemetry.addData("Drive Mode", "BASIC POWER (No PIDF)");
+        telemetry.addData("INFO", "Press DPAD DOWN to enable RoadRunner + PIDF");
         telemetry.update();
 
         waitForStart();
         runtime.reset();
 
-        // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
 
             // =========================
-            // START ODOMETRY TRACKING
+            // INITIALIZE ROADRUNNER ON BUTTON PRESS
             // =========================
-            if(!odometryStarted){
-                telemetry.addData("STATUS", "WAITING FOR GAMEPAD1.START");
-                telemetry.addData("INFO", "Press START to begin odometry tracking");
-                telemetry.update();
+            if(!roadRunnerInitialized){
+                telemetry.addData("STATUS", "⚠ BASIC DRIVE MODE");
+                telemetry.addData("Drive Control", "Direct Power (No PIDF)");
+                telemetry.addData("INFO", "Press DPAD DOWN to enable RoadRunner");
 
-                if(gamepad1.start){
-                    odometryStarted = true;
-                    telemetry.addData("STATUS", "ODOMETRY ACTIVE");
+                if(gamepad1.dpad_down){
+                    // Stop all motors before switching modes
+                    frontLeftDrive.setPower(0);
+                    backLeftDrive.setPower(0);
+                    frontRightDrive.setPower(0);
+                    backRightDrive.setPower(0);
+
+                    // Switch motors to RUN_USING_ENCODER (enables PIDF)
+                    frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                    backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                    frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                    backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+                    // Initialize RoadRunner NOW (it will use the motors with PIDF enabled)
+                    Pose2d startPose = new Pose2d(62, 0, 0);
+                    drive = new MecanumDrive(hardwareMap, startPose);
+                    roadRunnerInitialized = true;
+
+                    telemetry.addData("STATUS", "✓ ROADRUNNER ACTIVE");
+                    telemetry.addData("Drive Control", "RoadRunner + PIDF");
                     telemetry.update();
+                    sleep(500); // Brief pause to show message
                 }
 
-                // Allow manual drive even before odometry starts
+                // Manual drive BEFORE RoadRunner init - BASIC POWER MODE
                 double axial = -gamepad1.left_stick_y;
-                double lateral = gamepad1.left_stick_x;
-                double yaw = gamepad1.right_stick_x;
+                double lateral = gamepad1.left_stick_x;    // REVERSED strafe
+                double yaw =gamepad1.right_stick_x;       // REVERSED turn
 
-                drive.setDrivePowers(
-                        new PoseVelocity2d(
-                                new Vector2d(axial, lateral),
-                                yaw
-                        )
-                );
+                double frontLeftPower = axial + lateral + yaw;
+                double frontRightPower = axial - lateral - yaw;
+                double backLeftPower = axial - lateral + yaw;
+                double backRightPower = axial + lateral - yaw;
 
-                // Skip the rest of the loop until odometry starts
+                double max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
+                max = Math.max(max, Math.abs(backLeftPower));
+                max = Math.max(max, Math.abs(backRightPower));
+
+                if (max > 1.0) {
+                    frontLeftPower /= max;
+                    frontRightPower /= max;
+                    backLeftPower /= max;
+                    backRightPower /= max;
+                }
+
+                // Direct setPower - no PIDF, just voltage control
+                frontLeftDrive.setPower(frontLeftPower);
+                frontRightDrive.setPower(frontRightPower);
+                backLeftDrive.setPower(backLeftPower);
+                backRightDrive.setPower(backRightPower);
+
+                telemetry.update();
+
+                // Run subsystems
+                runSubsystems();
                 continue;
             }
 
             // =========================
-            // UPDATE ROADRUNNER (only after odometry started)
+            // ROADRUNNER IS NOW ACTIVE (PIDF ENABLED)
             // =========================
+
             drive.updatePoseEstimate();
             Pose2d pose = drive.localizer.getPose();
 
@@ -132,8 +200,8 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             if(gamepad1.dpad_right && !autoDriving){
 
                 goToAction = drive.actionBuilder(pose)
-                        .strafeTo(new Vector2d(58, 11))
-                        .turnTo(Rotation2d.fromDouble(Math.toRadians(24)))
+                        .strafeTo(new Vector2d(58, 15))
+                        .turnTo(Rotation2d.fromDouble(Math.toRadians(-24)))
                         .build();
 
                 autoDriving = true;
@@ -143,7 +211,8 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             if(gamepad1.dpad_left && !autoDriving){
 
                 goToAction = drive.actionBuilder(pose)
-                        .splineToLinearHeading(new Pose2d(new Vector2d(58,-11), Math.toRadians(-4)), Math.toRadians(24))
+                        .strafeTo(new Vector2d(54, -15))
+                        .turnTo(Rotation2d.fromDouble(Math.toRadians(24)))
                         .build();
 
                 autoDriving = true;
@@ -163,12 +232,12 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             }
 
             // =========================
-            // MANUAL DRIVE (only when NOT auto)
+            // MANUAL DRIVE (RoadRunner control with PIDF)
             // =========================
             if(!autoDriving){
                 double axial = -gamepad1.left_stick_y;
-                double lateral = gamepad1.left_stick_x;
-                double yaw = gamepad1.right_stick_x;
+                double lateral = -gamepad1.left_stick_x;    // REVERSED strafe
+                double yaw = -gamepad1.right_stick_x;       // REVERSED turn
 
                 drive.setDrivePowers(
                         new PoseVelocity2d(
@@ -181,74 +250,78 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             // =========================
             // SUBSYSTEM CONTROLS
             // =========================
-
-            // Default intake off
-            intake.setPower(0);
-
-            // Left bumper - intake only
-            if (gamepad1.left_bumper) {
-                intake.setPower(1);
-            }
-
-            // A button - full scoring sequence
-            if (gamepad1.a) {
-                intake.setPower(1);
-                transfer1.setPower(-1);
-                stopx.setPower(1);
-                outake2.setVelocity(1925);
-            }
-
-            // Right bumper - outtake sequence
-            if (gamepad1.right_bumper) {
-                outake2.setVelocity(1950);
-                intake.setPower(1);
-                transfer1.setPower(-1);
-                stopx.setPower(1);
-            }
-
-            // Gamepad 2 controls
-            if (gamepad2.left_bumper) {
-                stopx.setPower(-1);
-            }
-
-            if (gamepad2.right_bumper) {
-                transfer1.setPower(1);
-            }
-
-            // Default stopx off
-            stopx.setPower(0);
-
-            if (gamepad2.dpad_up) {
-                outake2.setVelocity(2200);
-                intake.setPower(-1);
-                transfer1.setPower(1);
-                stopx.setPower(-1);
-            }
-
-            // Default outtake velocity
-            outake2.setVelocity(2200);
-
-            // REMOVED OLD DPAD_LEFT OUTTAKE CONTROL - now used for auto-nav
-
-            if (gamepad2.y) {
-                transfer1.setPower(-1);
-            }
-
-            // Default transfer off
-            transfer1.setPower(0);
-
-            if (gamepad2.square) {
-                outake2.setPower(-1);
-            }
+            runSubsystems();
 
             // Show telemetry
             telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Odometry", odometryStarted ? "TRACKING" : "WAITING");
+            telemetry.addData("Drive Mode", "✓ RoadRunner + PIDF");
             telemetry.addData("X", pose.position.x);
             telemetry.addData("Y", pose.position.y);
             telemetry.addData("Heading", Math.toDegrees(pose.heading.toDouble()));
             telemetry.addData("AutoDriving", autoDriving);
             telemetry.update();
+        }
+    }
+
+    // =========================
+    // SUBSYSTEM CONTROL METHOD
+    // =========================
+    private void runSubsystems() {
+        // Default intake off
+        intake.setPower(0);
+
+        // Left bumper - intake only
+        if (gamepad1.left_bumper) {
+            intake.setPower(1);
+        }
+
+        // A button - full scoring sequence
+        if (gamepad1.a) {
+            intake.setPower(1);
+            transfer1.setPower(-1);
+            stopx.setPower(1);
+            outake2.setVelocity(2200);
+        }
+
+        // Right bumper - outtake sequence
+        if (gamepad1.right_bumper) {
+            outake2.setVelocity(1950);
+            intake.setPower(1);
+            transfer1.setPower(-1);
+            stopx.setPower(1);
+        }
+
+        // Gamepad 2 controls
+        if (gamepad2.left_bumper) {
+            stopx.setPower(-1);
+        }
+
+        if (gamepad2.right_bumper) {
+            transfer1.setPower(1);
+        }
+
+        // Default stopx off
+        stopx.setPower(0);
+
+        if (gamepad2.dpad_up) {
+            outake2.setVelocity(2200);
+            intake.setPower(-1);
+            transfer1.setPower(1);
+            stopx.setPower(-1);
+        }
+
+        // Default outtake velocity
+        outake2.setVelocity(2200);
+
+        if (gamepad2.y) {
+            transfer1.setPower(-1);
+        }
+
+        // Default transfer off
+        transfer1.setPower(0);
+
+        if (gamepad2.square) {
+            outake2.setPower(-1);
         }
     }
 }

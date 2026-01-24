@@ -19,21 +19,21 @@ public class the12robouni {
         myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 10, 0))
 
 
-                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
+                .splineToLinearHeading(new Pose2d(new Vector2d(52,11), Math.toRadians(-24)), Math.toRadians(-24))
 
-                .waitSeconds(4)
+                .waitSeconds(2)
 
                 .turnTo(-140)
-                .strafeTo(new Vector2d(56,58))
-                .strafeTo(new Vector2d(62,58))
+                .strafeTo(new Vector2d(48,58))
+                .strafeTo(new Vector2d(58,58))
                 .strafeTo(new Vector2d(50,50))
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
-                .waitSeconds(4)
+                .waitSeconds(2)
                 .turnTo(-140)
                 .strafeTo(new Vector2d(60,60))
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
 
-                .waitSeconds(4)
+                .waitSeconds(2)
 
                 .build());
 

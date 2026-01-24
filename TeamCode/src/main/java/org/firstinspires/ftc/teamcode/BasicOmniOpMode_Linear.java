@@ -166,10 +166,10 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
                 intake.setPower(1);
                 transfer1.setPower(-1);
                 stopx.setPower(1);
-                outake2.setVelocity(1925);
+                outake2.setVelocity(2100);
             }
             if (gamepad1.right_bumper) {
-                outake2.setVelocity(1950);
+                outake2.setVelocity(2120);
 
                 intake.setPower(1);
                 transfer1.setPower(-1);

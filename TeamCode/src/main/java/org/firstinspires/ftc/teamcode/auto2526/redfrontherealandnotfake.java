@@ -81,10 +81,12 @@ public class redfrontherealandnotfake extends LinearOpMode {
 
                 .afterTime(0.1, inTake.IntakeForward())
                 .turn(0.1)
-                .splineToLinearHeading(new Pose2d(new Vector2d(-15,23), Math.toRadians(-90)), 0)
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(12,23), Math.toRadians(-90)), Math.toRadians(-90))
                 .afterTime(0.1, stop.Stopx())
-                .strafeTo(new Vector2d(-15,57))
-                .strafeTo(new Vector2d(-15,40))
+                .strafeTo(new Vector2d(12,67))
+                .strafeTo(new Vector2d(12,40))
+
                 .afterTime(0.1, inTake.Stopq())
                 .splineToLinearHeading(new Pose2d(new Vector2d(-22,15), Math.toRadians(-45)),Math.toRadians(-45) )
                 .afterTime(0.1, inTake.IntakeForward())
@@ -95,10 +97,11 @@ public class redfrontherealandnotfake extends LinearOpMode {
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
-                .splineToLinearHeading(new Pose2d(new Vector2d(12,23), Math.toRadians(-90)), Math.toRadians(-90))
+                .splineToLinearHeading(new Pose2d(new Vector2d(-15,23), Math.toRadians(-90)), 0)
                 .afterTime(0.1, stop.Stopx())
-                .strafeTo(new Vector2d(12,67))
-                .strafeTo(new Vector2d(12,40))
+                .strafeTo(new Vector2d(-15,57))
+                .strafeTo(new Vector2d(-15,40))
+
                 .afterTime(0.1, inTake.Stopq())
                 .splineToLinearHeading(new Pose2d(new Vector2d(-22,15), Math.toRadians(-45)), Math.toRadians(-45))
                 .afterTime(0.1, inTake.IntakeForward())

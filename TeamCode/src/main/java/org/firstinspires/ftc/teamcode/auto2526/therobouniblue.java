@@ -64,11 +64,11 @@ public class therobouniblue extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        startPose = new Pose2d(62, 10, 0);
+        startPose = new Pose2d(62, 15, 0);
         drive = new MecanumDrive(hardwareMap, startPose);
         TrajectoryActionBuilder build = drive.actionBuilder(startPose)
                 .afterTime(0.1, outtake.Outakeforeward())
-                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
+                .splineToLinearHeading(new Pose2d(new Vector2d(54,15), Math.toRadians(-24)), Math.toRadians(-24))
                 .afterTime(0.1, inTake.IntakeForward())
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())
@@ -77,11 +77,13 @@ public class therobouniblue extends LinearOpMode {
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
-                .turnTo(-140)
-                .strafeTo(new Vector2d(50,58))
-                .strafeTo(new Vector2d(54,58))
-                .strafeTo(new Vector2d(40,44))
-                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
+                .afterTime(0.1, stop.Stopx())
+                .turnTo(Math.toRadians(-110))
+                .strafeTo(new Vector2d(65,58))
+                .strafeTo(new Vector2d(65,58))
+                .strafeTo(new Vector2d(65,44))
+                .strafeTo(new Vector2d(58,11))
+                .turnTo(Math.toRadians(-24))
                 .afterTime(0.1, inTake.IntakeForward())
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())
@@ -90,9 +92,11 @@ public class therobouniblue extends LinearOpMode {
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
-                .turnTo(-130)
-                .strafeTo(new Vector2d(50,60))
-                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
+                .afterTime(0.1, stop.Stopx())
+                .turnTo(Math.toRadians(-110))
+                .strafeTo(new Vector2d(57,60))
+                .strafeTo(new Vector2d(58,11))
+                .turnTo(Math.toRadians(-24))
                 .afterTime(0.1, inTake.IntakeForward())
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())

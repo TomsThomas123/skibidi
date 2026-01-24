@@ -16,25 +16,26 @@ public class trying12ball {
                 .build();
 
 
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 10, 0))
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 15, 0))
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(54,15), Math.toRadians(-27)), Math.toRadians(-27))
+                .waitSeconds(2)
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(9,25), Math.toRadians(-90)), Math.toRadians(-90))
+                .strafeTo(new Vector2d(9,56))
+                .strafeTo(new Vector2d(9,30))
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-27)), Math.toRadians(-27))
-                .waitSeconds(4)
-                .splineToLinearHeading(new Pose2d(new Vector2d(4,15), Math.toRadians(-90)), Math.toRadians(-90))
-                .splineToLinearHeading(new Pose2d(new Vector2d(15,30), Math.toRadians(-90)), Math.toRadians(-90))
-                .strafeTo(new Vector2d(15,56))
-                .strafeTo(new Vector2d(15,30))
-
+                .waitSeconds(2)
+                .turn(Math.toRadians(-110))
+                .strafeTo(new Vector2d(52,60))
+                .strafeTo(new Vector2d(59,60))
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-27)), Math.toRadians(-27))
-                .waitSeconds(3)
-                .splineToLinearHeading(new Pose2d(new Vector2d(56,60), Math.toRadians(-110)), Math.toRadians(-110))
-
-                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-27)), Math.toRadians(-27))
-                .waitSeconds(3)
-                .splineToLinearHeading(new Pose2d(new Vector2d(38,20), Math.toRadians(-90)), Math.toRadians(-90))
+                .waitSeconds(2)
+                .splineToLinearHeading(new Pose2d(new Vector2d(38,30), Math.toRadians(-90)), Math.toRadians(-90))
                 .strafeTo(new Vector2d(38,56))
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-27)), Math.toRadians(-27))
-                .waitSeconds(3.2)
+                .waitSeconds(2)
                 .build());
 
         meepMeep.setBackground(MeepMeep.Background.FIELD_DECODE_JUICE_BLACK)

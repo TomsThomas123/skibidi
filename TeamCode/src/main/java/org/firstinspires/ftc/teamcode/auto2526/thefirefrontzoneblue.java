@@ -76,7 +76,7 @@ public class thefirefrontzoneblue extends LinearOpMode {
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())
                 .afterTime(0.1, stop.nox())
-                .waitSeconds(4)
+                .waitSeconds(1.8)
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
@@ -91,7 +91,7 @@ public class thefirefrontzoneblue extends LinearOpMode {
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())
                 .afterTime(0.1, stop.nox())
-                .waitSeconds(4)
+                .waitSeconds(1.8)
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
@@ -105,7 +105,19 @@ public class thefirefrontzoneblue extends LinearOpMode {
                 .afterTime(0.1, stop.Stopx())
                 .afterTime(0.1, transfer.transferforeward())
                 .afterTime(0.1, stop.nox())
-                .waitSeconds(4)
+                .waitSeconds(1.8)
+                .afterTime(0.1, transfer.Stopo())
+                .splineToLinearHeading(new Pose2d(new Vector2d(36,-23), Math.toRadians(90)), 0)
+                .afterTime(0.1, stop.Stopx())
+                .strafeTo(new Vector2d(36,-67))
+                .strafeTo(new Vector2d(12,-40))
+                .afterTime(0.1, inTake.Stopq())
+                .splineToLinearHeading(new Pose2d(new Vector2d(-22,-15), Math.toRadians(45)), 0)
+                .afterTime(0.1, inTake.IntakeForward())
+                .afterTime(0.1, stop.Stopx())
+                .afterTime(0.1, transfer.transferforeward())
+                .afterTime(0.1, stop.nox())
+                .waitSeconds(1.8)
                 .afterTime(0.1, transfer.Stopo())
 
                 ;

@@ -41,7 +41,7 @@ public class Outtake {
 
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            Outtake.setVelocity(2020);
+            Outtake.setVelocity(2105);
             return false;
         }
     }

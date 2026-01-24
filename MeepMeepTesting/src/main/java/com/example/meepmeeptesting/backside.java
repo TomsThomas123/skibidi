@@ -11,11 +11,11 @@ public class backside {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
 
+        // First Robot (Your Bot)
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(75, 75, Math.toRadians(180), Math.toRadians(180), 15)
                 .build();
-
 
         myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 10, 0))
 
@@ -32,10 +32,27 @@ public class backside {
                 .waitSeconds(6)
                 .build());
 
+        // Second Robot (Alliance Partner or Alternative Route)
+        RoadRunnerBotEntity allianceBot = new DefaultBotBuilder(meepMeep)
+                // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
+                .setConstraints(75, 75, Math.toRadians(180), Math.toRadians(180), 15)
+
+                .build();
+
+        allianceBot.runAction(allianceBot.getDrive().actionBuilder(new Pose2d(-62, 10, Math.toRadians(180)))
+                // Add your second robot's autonomous routine here
+                .lineToX(-58)
+                .waitSeconds(2)
+                .strafeTo(new Vector2d(-58, 52))
+                .waitSeconds(2)
+                .strafeTo(new Vector2d(-58, 10))
+                .build());
+
         meepMeep.setBackground(MeepMeep.Background.FIELD_DECODE_JUICE_BLACK)
                 .setDarkMode(true)
                 .setBackgroundAlpha(0.95f)
                 .addEntity(myBot)
+                .addEntity(allianceBot)  // Add the second robot
                 .start();
     }
 }
