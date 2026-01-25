@@ -94,9 +94,9 @@ public class bluebacktherealandnotfake extends LinearOpMode {
                 .afterTime(0.1, transfer.Stopo())
 
                 .afterTime(0.1, inTake.IntakeForward())
-                .splineToLinearHeading(new Pose2d(new Vector2d(8.5,-16), Math.toRadians(80)), Math.toRadians(80))
+                .splineToLinearHeading(new Pose2d(new Vector2d(9.5,-16), Math.toRadians(90)), Math.toRadians(90))
                 .afterTime(0.1, stop.Stopx())
-                .strafeTo(new Vector2d(8.5,-73))
+                .strafeTo(new Vector2d(9.5,-73))
                 .strafeTo(new Vector2d(36,-40))
                 .afterTime(0.1, inTake.Stopq())
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,-11), Math.toRadians(24)), Math.toRadians(24))

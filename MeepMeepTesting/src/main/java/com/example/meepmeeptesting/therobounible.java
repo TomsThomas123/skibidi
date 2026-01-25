@@ -21,7 +21,7 @@ public class therobounible {
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
 
-                .waitSeconds(4)
+                .waitSeconds(1.7)
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(30,16), Math.toRadians(-90)), Math.toRadians(-90))
 
@@ -30,7 +30,7 @@ public class therobounible {
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
 
-                .waitSeconds(4)
+                .waitSeconds(1.7)
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(8.5,16), Math.toRadians(-80)), Math.toRadians(-80))
 
@@ -39,7 +39,16 @@ public class therobounible {
 
                 .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
 
-                .waitSeconds(4)
+                .waitSeconds(1.7)
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(8.5,16), Math.toRadians(-80)), Math.toRadians(-80))
+
+                .strafeTo(new Vector2d(8.5,80))
+                .strafeTo(new Vector2d(36,40))
+
+                .splineToLinearHeading(new Pose2d(new Vector2d(58,11), Math.toRadians(-24)), Math.toRadians(-24))
+
+                .waitSeconds(1.7)
 
                 .build());
 

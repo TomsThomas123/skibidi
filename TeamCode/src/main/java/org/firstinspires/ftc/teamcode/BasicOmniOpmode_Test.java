@@ -154,30 +154,13 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
                 telemetry.addData("Drive Control", "Direct Power (No PIDF)");
 
                 // Display Limelight info
-                telemetry.addData("Limelight Name", "%s", status.getName());
-                telemetry.addData("LL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d",
-                        status.getTemp(), status.getCpu(),(int)status.getFps());
-                telemetry.addData("Pipeline", "Index: %d, Type: %s",
-                        status.getPipelineIndex(), status.getPipelineType());
 
-                if(limelightHasValidData) {
-                    telemetry.addData("AprilTag Status", "✓ DETECTED");
-                    telemetry.addData("Limelight X", limelightX);
-                    telemetry.addData("Limelight Y", limelightY);
-                    telemetry.addData("Limelight Z", limelightZ);
-                    telemetry.addData("angle from goal(YAW)", angleFromGoal);
-                    telemetry.addData("INFO", "Press DPAD DOWN to use this position");
-                } else {
-                    telemetry.addData("AprilTag Status", "✗ NOT DETECTED");
-                    telemetry.addData("INFO", "Point Limelight at AprilTag");
-                }
+
+
 
                 if(gamepad1.dpad_down){
 
                     if(!limelightHasValidData) {
-                        telemetry.addData("ERROR", "⚠ No AprilTag Detected!");
-                        telemetry.addData("INFO", "Point Limelight at AprilTag first");
-                        telemetry.update();
                         sleep(1000);
                     } else {
                         // Stop all motors before switching modes
@@ -202,10 +185,7 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
                         roadRunnerInitialized = true;
 
                         telemetry.addData("STATUS", "✓ ROADRUNNER ACTIVE");
-                        telemetry.addData("Drive Control", "RoadRunner with Odometry Pods");
-                        telemetry.addData("Start X (inches)", startX);
-                        telemetry.addData("Start Y (inches)", startY);
-                        telemetry.addData("Start Heading (deg)", angleFromGoal);
+
                         telemetry.update();
                         sleep(500); // Brief pause to show message
                     }
@@ -259,7 +239,7 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
             if(gamepad1.dpad_right && !autoDriving){
 
                 goToAction = drive.actionBuilder(pose)
-                        .strafeTo(new Vector2d(54, 15))
+                        .strafeTo(new Vector2d(57, 13))
                         .turnTo(Rotation2d.fromDouble(Math.toRadians(-24)))
                         .build();
 
@@ -270,7 +250,7 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
             if(gamepad1.dpad_left && !autoDriving){
 
                 goToAction = drive.actionBuilder(pose)
-                        .strafeTo(new Vector2d(54, -15))
+                        .strafeTo(new Vector2d(57, -13))
                         .turnTo(Rotation2d.fromDouble(Math.toRadians(24)))
                         .build();
 
@@ -317,16 +297,13 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
             telemetry.addData("X", pose.position.x);
             telemetry.addData("Y", pose.position.y);
             telemetry.addData("Heading", Math.toDegrees(pose.heading.toDouble()));
-            telemetry.addData("AutoDriving", autoDriving);
+
 
             // Display Limelight info during RoadRunner mode too
-            telemetry.addData("Limelight Name", "%s", status.getName());
-            telemetry.addData("LL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d",
-                    status.getTemp(), status.getCpu(),(int)status.getFps());
-            telemetry.addData("Limelight X", limelightX);
-            telemetry.addData("Limelight Y", limelightY);
-            telemetry.addData("Limelight Z", limelightZ);
-            telemetry.addData("angle from goal(YAW)", angleFromGoal);
+
+
+
+
 
             telemetry.update();
         }
@@ -347,17 +324,25 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
         // A button - full scoring sequence
         if (gamepad1.a) {
             intake.setPower(1);
-            transfer1.setPower(-1);
-            stopx.setPower(1);
-            outake2.setVelocity(2200);
+            transfer1.setPower(-0.7);
+            stopx.setPower(0.7);
+            outake2.setVelocity(2140);
         }
 
         // Right bumper - outtake sequence
         if (gamepad1.right_bumper) {
-            outake2.setVelocity(1950);
+            outake2.setVelocity(1840);
             intake.setPower(1);
-            transfer1.setPower(-1);
-            stopx.setPower(1);
+            transfer1.setPower(-0.7);
+            stopx.setPower(0.7);
+        }
+        if (gamepad1.circle) {
+            stop.setPosition(1);
+
+        }
+        if (gamepad1.square) {
+            stop.setPosition(0);
+
         }
 
         // Gamepad 2 controls
@@ -372,15 +357,15 @@ public class BasicOmniOpmode_Test extends LinearOpMode {
         // Default stopx off
         stopx.setPower(0);
 
-        if (gamepad2.dpad_up) {
-            outake2.setVelocity(2200);
-            intake.setPower(-1);
-            transfer1.setPower(1);
-            stopx.setPower(-1);
+        if (gamepad1.dpad_up) {
+            outake2.setVelocity(2070);
+            intake.setPower(1);
+            transfer1.setPower(-0.7);
+            stopx.setPower(0.7);
         }
 
         // Default outtake velocity
-        outake2.setVelocity(2200);
+        outake2.setVelocity(2100);
 
         if (gamepad2.y) {
             transfer1.setPower(-1);

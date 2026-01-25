@@ -44,14 +44,10 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
-@TeleOp(name="tele op with RR", group="Linear OpMode")
+@TeleOp(name="tele op with RR (Odometry)", group="Linear OpMode")
 public class BasicOmniOpMode_Uno extends LinearOpMode {
 
     // Declare OpMode members
@@ -86,6 +82,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
         backRightDrive = hardwareMap.get(DcMotorEx.class, "back_Right_drive");
 
         // Set to RUN_WITHOUT_ENCODER - pure voltage control, no PIDF
+        // Drive motors will stay in this mode - odometry pods will be used for tracking
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -110,10 +107,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
         stop = hardwareMap.get(Servo.class, "stop");
         stopx = hardwareMap.get(DcMotor.class, "stopf");
 
-        telemetry.addData("Status", "Initialized");
-        telemetry.addData("Drive Mode", "BASIC POWER (No PIDF)");
-        telemetry.addData("INFO", "Press DPAD DOWN to enable RoadRunner + PIDF");
-        telemetry.update();
+
 
         waitForStart();
         runtime.reset();
@@ -124,9 +118,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             // INITIALIZE ROADRUNNER ON BUTTON PRESS
             // =========================
             if(!roadRunnerInitialized){
-                telemetry.addData("STATUS", "⚠ BASIC DRIVE MODE");
-                telemetry.addData("Drive Control", "Direct Power (No PIDF)");
-                telemetry.addData("INFO", "Press DPAD DOWN to enable RoadRunner");
+
 
                 if(gamepad1.dpad_down){
                     // Stop all motors before switching modes
@@ -135,19 +127,16 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
                     frontRightDrive.setPower(0);
                     backRightDrive.setPower(0);
 
-                    // Switch motors to RUN_USING_ENCODER (enables PIDF)
-                    frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                    backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                    frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-                    backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                    // Note: Drive motors stay in RUN_WITHOUT_ENCODER mode
+                    // RoadRunner will use odometry pods for localization instead
 
-                    // Initialize RoadRunner NOW (it will use the motors with PIDF enabled)
+                    // Initialize RoadRunner NOW (it will use odometry pods for tracking)
                     Pose2d startPose = new Pose2d(62, 0, 0);
                     drive = new MecanumDrive(hardwareMap, startPose);
                     roadRunnerInitialized = true;
 
                     telemetry.addData("STATUS", "✓ ROADRUNNER ACTIVE");
-                    telemetry.addData("Drive Control", "RoadRunner + PIDF");
+                    telemetry.addData("Drive Control", "RoadRunner with Odometry Pods");
                     telemetry.update();
                     sleep(500); // Brief pause to show message
                 }
@@ -187,7 +176,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             }
 
             // =========================
-            // ROADRUNNER IS NOW ACTIVE (PIDF ENABLED)
+            // ROADRUNNER IS NOW ACTIVE (USING ODOMETRY PODS)
             // =========================
 
             drive.updatePoseEstimate();
@@ -232,7 +221,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             }
 
             // =========================
-            // MANUAL DRIVE (RoadRunner control with PIDF)
+            // MANUAL DRIVE (RoadRunner control with odometry pods)
             // =========================
             if(!autoDriving){
                 double axial = -gamepad1.left_stick_y;
@@ -254,11 +243,10 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
 
             // Show telemetry
             telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Drive Mode", "✓ RoadRunner + PIDF");
+            telemetry.addData("Drive Mode", "✓ RoadRunner + Odometry Pods");
             telemetry.addData("X", pose.position.x);
             telemetry.addData("Y", pose.position.y);
-            telemetry.addData("Heading", Math.toDegrees(pose.heading.toDouble()));
-            telemetry.addData("AutoDriving", autoDriving);
+
             telemetry.update();
         }
     }
@@ -280,7 +268,7 @@ public class BasicOmniOpMode_Uno extends LinearOpMode {
             intake.setPower(1);
             transfer1.setPower(-1);
             stopx.setPower(1);
-            outake2.setVelocity(2200);
+            outake2.setVelocity(2140);
         }
 
         // Right bumper - outtake sequence
